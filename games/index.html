@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GAME HUB · 我的游戏合集</title>
+<meta name="description" content="郝科东自制的网页游戏合集：坦克对战、魂斗罗、街头格斗、3D 竞速，全部在线可玩。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%232f6bff'/><path d='M38 30l32 20-32 20z' fill='white'/></svg>">
+<style>
+  :root{
+    --ink:#0b1b3a;
+    --ink-2:#22355c;
+    --muted:#5d6b85;
+    --line:#e7eaf2;
+    --bg:#f4f6fb;
+    --card:#ffffff;
+    --blue:#2f6bff;
+    --violet:#6b5bff;
+    --radius:22px;
+    --shadow:0 1px 2px rgba(16,32,64,.04), 0 12px 32px -12px rgba(16,32,64,.18);
+    --shadow-hover:0 2px 4px rgba(16,32,64,.05), 0 26px 50px -18px rgba(16,32,64,.28);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro SC","SF Pro Text","PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.55;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    background:
+      radial-gradient(720px 460px at 12% -8%, rgba(47,107,255,.14), transparent 62%),
+      radial-gradient(680px 420px at 96% 4%, rgba(107,91,255,.12), transparent 60%);
+    z-index:0;
+  }
+
+  /* ---------- 左侧图标栏 ---------- */
+  .rail{
+    position:fixed;
+    z-index:20;
+    left:18px;
+    top:50%;
+    transform:translateY(-50%);
+    width:64px;
+    padding:12px 0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+    background:rgba(255,255,255,.78);
+    backdrop-filter:blur(20px) saturate(180%);
+    -webkit-backdrop-filter:blur(20px) saturate(180%);
+    border:1px solid rgba(255,255,255,.9);
+    border-radius:24px;
+    box-shadow:var(--shadow);
+  }
+  .rail .logo{
+    width:40px;height:40px;border-radius:13px;
+    display:grid;place-items:center;
+    background:linear-gradient(145deg,var(--blue),var(--violet));
+    box-shadow:0 8px 18px -6px rgba(47,107,255,.7);
+    margin-bottom:6px;
+  }
+  .rail .logo svg{width:20px;height:20px}
+  .rail-divider{width:24px;height:1px;background:var(--line);margin:2px 0}
+  .rail button, .rail a{
+    position:relative;
+    width:44px;height:44px;
+    display:grid;place-items:center;
+    border:0;border-radius:14px;
+    background:transparent;
+    color:#7b89a3;
+    cursor:pointer;
+    transition:background .2s ease, color .2s ease, transform .2s ease;
+  }
+  .rail button:hover, .rail a:hover{background:#eef2ff;color:var(--blue)}
+  .rail button.active{background:#e8efff;color:var(--blue)}
+  .rail svg{width:21px;height:21px}
+  .rail [data-tip]:hover::after{
+    content:attr(data-tip);
+    position:absolute;left:calc(100% + 12px);
+    white-space:nowrap;
+    background:var(--ink);
+    color:#fff;
+    font-size:12px;
+    padding:5px 10px;
+    border-radius:8px;
+    box-shadow:0 8px 20px -8px rgba(0,0,0,.5);
+  }
+
+  /* ---------- 布局 ---------- */
+  .wrap{
+    position:relative;
+    z-index:1;
+    max-width:1120px;
+    margin:0 auto;
+    padding:72px 32px 56px 112px;
+  }
+
+  .hero .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12.5px;font-weight:600;letter-spacing:.06em;
+    color:var(--blue);
+    background:#e9efff;
+    padding:6px 12px;border-radius:999px;
+  }
+  .hero .dot{width:6px;height:6px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+  .hero h1{
+    margin:20px 0 12px;
+    font-size:clamp(34px,5.2vw,54px);
+    line-height:1.1;
+    letter-spacing:-.02em;
+    font-weight:700;
+  }
+  .hero h1 span{
+    background:linear-gradient(100deg,var(--blue),var(--violet));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p{max-width:640px;margin:0;color:var(--muted);font-size:17px}
+  .stats{display:flex;gap:28px;margin-top:28px;flex-wrap:wrap}
+  .stat b{display:block;font-size:24px;line-height:1.2;letter-spacing:-.02em}
+  .stat span{font-size:13px;color:var(--muted)}
+
+  /* ---------- 工具栏 ---------- */
+  .section-head{
+    display:flex;align-items:flex-end;justify-content:space-between;
+    gap:16px;margin:64px 0 20px;flex-wrap:wrap;
+  }
+  .section-head h2{margin:0;font-size:24px;letter-spacing:-.01em}
+  .search{
+    position:relative;display:flex;align-items:center;
+  }
+  .search svg{position:absolute;left:14px;width:17px;height:17px;color:#93a0b8;pointer-events:none}
+  .search input{
+    width:260px;
+    padding:11px 14px 11px 40px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:var(--card);
+    font-size:14px;
+    color:var(--ink);
+    outline:none;
+    box-shadow:0 1px 2px rgba(16,32,64,.04);
+    transition:border-color .2s, box-shadow .2s;
+  }
+  .search input::placeholder{color:#9aa6be}
+  .search input:focus{border-color:#b9c9ff;box-shadow:0 0 0 4px rgba(47,107,255,.12)}
+  .search kbd{
+    position:absolute;right:10px;font:inherit;font-size:11px;color:#9aa6be;
+    border:1px solid var(--line);border-radius:6px;padding:1px 6px;background:#fbfcff;
+  }
+
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+  .chip{
+    border:1px solid var(--line);
+    background:var(--card);
+    color:var(--ink-2);
+    font-size:13px;
+    padding:7px 14px;
+    border-radius:999px;
+    cursor:pointer;
+    transition:all .18s ease;
+  }
+  .chip:hover{border-color:#c9d5ff;color:var(--blue)}
+  .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+  /* ---------- 卡片 ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    border:1px solid rgba(231,234,242,.9);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    display:flex;flex-direction:column;
+    transition:transform .28s cubic-bezier(.2,.7,.3,1), box-shadow .28s ease;
+  }
+  .card:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover)}
+  .cover{
+    position:relative;
+    display:block;
+    aspect-ratio:16/10;
+    background:linear-gradient(150deg,var(--c1),var(--c2));
+    overflow:hidden;
+    text-decoration:none;
+  }
+  .cover::after{
+    content:"";
+    position:absolute;inset:0;
+    background:radial-gradient(120% 90% at 85% 0%, rgba(255,255,255,.35), transparent 55%);
+    pointer-events:none;
+  }
+  .cover svg.art{position:absolute;inset:0;width:100%;height:100%}
+  .cover .badge{
+    position:absolute;top:14px;left:14px;
+    font-size:11.5px;font-weight:600;letter-spacing:.04em;
+    color:#fff;
+    background:rgba(255,255,255,.18);
+    border:1px solid rgba(255,255,255,.35);
+    backdrop-filter:blur(10px);
+    padding:4px 10px;border-radius:999px;
+  }
+  .cover .hover-play{
+    position:absolute;inset:0;
+    display:grid;place-items:center;
+    background:rgba(8,16,36,.32);
+    color:#fff;font-weight:600;font-size:15px;
+    opacity:0;transition:opacity .25s ease;
+    backdrop-filter:blur(2px);
+  }
+  .cover:hover .hover-play{opacity:1}
+  .hover-play span{
+    display:inline-flex;align-items:center;gap:8px;
+    background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.4);
+    padding:10px 18px;border-radius:999px;
+  }
+
+  .body{padding:20px 22px 22px;display:flex;flex-direction:column;flex:1}
+  .body h3{margin:0 0 6px;font-size:18px;letter-spacing:-.01em}
+  .body .sub{margin:0 0 14px;font-size:13.5px;color:var(--muted);flex:1}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+  .tag{
+    font-size:11.5px;color:#4a5b7c;
+    background:#f2f5fb;border-radius:7px;
+    padding:3px 9px;
+  }
+  .actions{display:flex;gap:10px}
+  .btn{
+    flex:1;
+    text-align:center;
+    text-decoration:none;
+    font-size:14px;font-weight:600;
+    padding:10px 14px;
+    border-radius:12px;
+    transition:all .2s ease;
+  }
+  .btn.primary{
+    color:#fff;
+    background:linear-gradient(120deg,var(--blue),var(--violet));
+    box-shadow:0 8px 18px -8px rgba(47,107,255,.85);
+  }
+  .btn.primary:hover{filter:brightness(1.06);transform:translateY(-1px)}
+  .btn.ghost{
+    flex:0 0 auto;
+    color:var(--ink-2);
+    background:#f5f7fc;
+    border:1px solid var(--line);
+  }
+  .btn.ghost:hover{background:#eef2fb;color:var(--blue)}
+
+  .empty{
+    display:none;
+    text-align:center;
+    color:var(--muted);
+    font-size:14px;
+    padding:56px 0;
+  }
+
+  /* ---------- 关于 / 页脚 ---------- */
+  .about{
+    margin-top:64px;
+    background:var(--card);
+    border:1px solid rgba(231,234,242,.9);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:32px;
+    display:grid;
+    grid-template-columns:1.4fr 1fr;
+    gap:32px;
+  }
+  .about h2{margin:0 0 12px;font-size:20px}
+  .about p{margin:0 0 10px;color:var(--muted);font-size:14.5px}
+  .about ul{margin:0;padding-left:18px;color:var(--muted);font-size:14.5px}
+  .about li{margin-bottom:8px}
+  .about a{color:var(--blue);text-decoration:none}
+  .about a:hover{text-decoration:underline}
+
+  footer{
+    margin-top:32px;
+    padding-top:24px;
+    border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    font-size:13px;color:#8b97ad;
+  }
+  footer a{color:#5d6b85;text-decoration:none}
+  footer a:hover{color:var(--blue)}
+
+  @media (max-width:900px){
+    .rail{
+      left:50%;top:auto;bottom:16px;transform:translateX(-50%);
+      flex-direction:row;width:auto;padding:8px 12px;border-radius:20px;
+    }
+    .rail .logo, .rail-divider{display:none}
+    .rail [data-tip]:hover::after{display:none}
+    .wrap{padding:56px 20px 104px}
+    .about{grid-template-columns:1fr;padding:26px}
+    .search input{width:100%}
+    .search{flex:1 1 100%}
+  }
+</style>
+</head>
+<body>
+
+<nav class="rail" aria-label="站点导航">
+  <a class="logo" href="#top" aria-label="GAME HUB 首页">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M8 5.5l11 6.5-11 6.5z" fill="white"/></svg>
+  </a>
+  <button data-tip="首页" data-target="top" class="active" aria-label="首页">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>
+  </button>
+  <button data-tip="全部游戏" data-target="games" aria-label="全部游戏">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
+  </button>
+  <button data-tip="关于" data-target="about" aria-label="关于">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor" stroke="none"/></svg>
+  </button>
+  <div class="rail-divider"></div>
+  <a data-tip="GitHub" href="https://github.com/hkdhkdhkdhkdhkd" target="_blank" rel="noopener" aria-label="GitHub 主页">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.71.5.1.68-.22.68-.49v-1.7c-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.1-1.5-1.1-1.5-.9-.63.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.88 1.55 2.32 1.1 2.88.84.09-.66.35-1.1.63-1.36-2.22-.26-4.55-1.14-4.55-5.06 0-1.12.39-2.03 1.03-2.75-.11-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 5 0c1.9-1.33 2.74-1.05 2.74-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9v2.82c0 .27.18.6.69.49A10.25 10.25 0 0 0 22 12.23C22 6.58 17.52 2 12 2z"/></svg>
+  </a>
+</nav>
+
+<main class="wrap" id="top">
+
+  <header class="hero">
+    <span class="eyebrow"><i class="dot"></i>ALL SYSTEMS ONLINE</span>
+    <h1>我做的游戏，<br><span>都在这里。</span></h1>
+    <p>用 HTML5 Canvas、Three.js 和原生 JavaScript 写的小游戏合集。点开即玩，不需要下载安装。</p>
+    <div class="stats">
+      <div class="stat"><b id="stat-games">4</b><span>款在线游戏</span></div>
+      <div class="stat"><b>2</b><span>人同屏 / 分屏</span></div>
+      <div class="stat"><b>0</b><span>安装步骤</span></div>
+    </div>
+  </header>
+
+  <section id="games">
+    <div class="section-head">
+      <h2>全部游戏</h2>
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="搜索游戏、类型…" autocomplete="off">
+        <kbd>/</kbd>
+      </label>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty">没有找到匹配的游戏，换个关键词试试。</p>
+  </section>
+
+  <section class="about" id="about">
+    <div>
+      <h2>关于这个站点</h2>
+      <p>这里收录的都是我自己写代码做出来的游戏，部署在 GitHub Pages 上，永久免费、随时可玩。</p>
+      <p>每个游戏都有独立仓库，源码全部公开，可以随便看、随便改。</p>
+      <p>最推荐的入门玩法：先玩「坦克对战 2D」，再和朋友一起开一局「STREET CLASH LIVE」。</p>
+    </div>
+    <div>
+      <h2>怎么更新</h2>
+      <ul>
+        <li>做完新游戏 → 推到自己的 GitHub 仓库并开启 Pages</li>
+        <li>在这个页面里加一张卡片就完成了</li>
+        <li>需要改版式或加新功能，随时告诉我</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2026 郝科东 · 用 HTML / CSS / JavaScript 手写</span>
+    <span>托管于 <a href="https://pages.github.com" target="_blank" rel="noopener">GitHub Pages</a> · <a href="https://github.com/hkdhkdhkdhkdhkd" target="_blank" rel="noopener">@hkdhkdhkdhkdhkd</a></span>
+  </footer>
+</main>
+
+<script>
+const GAMES = [
+  {
+    title: "坦克对战 2D",
+    desc: "16 种地面坦克与战机、独立天赋与技能，支持 AI 对战和局域网联机。",
+    play: "https://hkdhkdhkdhkdhkd.github.io/ai-guitar-duet/tank-game/",
+    repo: "https://github.com/hkdhkdhkdhkdhkd/ai-guitar-duet",
+    tags: ["策略", "射击", "单人", "双人", "联机"],
+    c1: "#1e3a8a", c2: "#3b82f6",
+    badge: "联机对战",
+    art: `<svg class="art" viewBox="0 0 320 200" fill="none">
+      <g stroke="rgba(255,255,255,.16)" stroke-width="1">
+        <path d="M0 40h320M0 80h320M0 120h320M0 160h320"/>
+        <path d="M40 0v200M80 0v200M120 0v200M160 0v200M200 0v200M240 0v200M280 0v200"/>
+      </g>
+      <g transform="translate(96 66)">
+        <rect x="0" y="26" width="128" height="48" rx="8" fill="rgba(255,255,255,.9)"/>
+        <rect x="0" y="38" width="128" height="10" fill="rgba(11,27,58,.85)"/>
+        <rect x="44" y="0" width="40" height="34" rx="6" fill="rgba(255,255,255,.95)"/>
+        <rect x="84" y="10" width="62" height="12" rx="6" fill="rgba(255,255,255,.95)"/>
+        <circle cx="26" cy="80" r="7" fill="rgba(11,27,58,.35)"/>
+        <circle cx="60" cy="80" r="7" fill="rgba(11,27,58,.35)"/>
+        <circle cx="96" cy="80" r="7" fill="rgba(11,27,58,.35)"/>
+      </g>
+      <circle cx="262" cy="42" r="16" fill="rgba(255,255,255,.22)"/>
+      <path d="M250 42h24M262 30v24" stroke="rgba(255,255,255,.7)" stroke-width="2" stroke-linecap="round"/>
+    </svg>`
+  },
+  {
+    title: "魂斗罗 CONTRA",
+    desc: "经典横版射击复刻，双人同屏闯关，附作弊模式，用 Canvas 逐帧绘制。",
+    play: "https://hkdhkdhkdhkdhkd.github.io/contra/",
+    repo: "https://github.com/hkdhkdhkdhkdhkd/contra",
+    tags: ["动作", "横版射击", "双人", "像素"],
+    c1: "#7c2d12", c2: "#f59e0b",
+    badge: "双人同屏",
+    art: `<svg class="art" viewBox="0 0 320 200" fill="none">
+      <path d="M0 168h320" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
+      <g fill="rgba(255,255,255,.92)">
+        <rect x="96" y="76" width="34" height="22" rx="7"/>
+        <rect x="104" y="98" width="18" height="30" rx="5"/>
+        <rect x="96" y="128" width="10" height="30" rx="4"/>
+        <rect x="118" y="128" width="10" height="30" rx="4"/>
+        <rect x="128" y="98" width="26" height="7" rx="3.5"/>
+        <rect x="150" y="95" width="26" height="6" rx="3"/>
+      </g>
+      <g fill="rgba(11,27,58,.28)">
+        <circle cx="212" cy="70" r="9"/><circle cx="212" cy="70" r="3" fill="rgba(255,255,255,.75)"/>
+        <circle cx="246" cy="54" r="7"/><circle cx="246" cy="54" r="2.4" fill="rgba(255,255,255,.75)"/>
+        <circle cx="188" cy="46" r="6"/><circle cx="188" cy="46" r="2" fill="rgba(255,255,255,.75)"/>
+      </g>
+      <path d="M166 106h44" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-dasharray="6 6"/>
+    </svg>`
+  },
+  {
+    title: "STREET CLASH LIVE",
+    desc: "实时双人格斗，纯前端单页实现，出拳、格挡、连招与血条一应俱全。",
+    play: "https://hkdhkdhkdhkdhkd.github.io/street-clash/",
+    repo: "https://github.com/hkdhkdhkdhkdhkd/street-clash",
+    tags: ["格斗", "实时对战", "双人"],
+    c1: "#4c1d95", c2: "#c026d3",
+    badge: "实时对战",
+    art: `<svg class="art" viewBox="0 0 320 200" fill="none">
+      <g stroke="rgba(255,255,255,.5)" stroke-width="2" stroke-linecap="round">
+        <path d="M28 40h72M220 40h72"/>
+      </g>
+      <rect x="28" y="48" width="72" height="7" rx="3.5" fill="rgba(255,255,255,.85)"/>
+      <rect x="220" y="48" width="52" height="7" rx="3.5" fill="rgba(255,255,255,.85)"/>
+      <g fill="rgba(255,255,255,.9)">
+        <circle cx="112" cy="88" r="13"/>
+        <path d="M96 106c10-6 22-6 32 0l6 40h-44z"/>
+        <path d="M129 112l30 12" stroke="rgba(255,255,255,.9)" stroke-width="9" stroke-linecap="round"/>
+      </g>
+      <g fill="rgba(255,255,255,.9)">
+        <circle cx="208" cy="88" r="13"/>
+        <path d="M192 106c10-6 22-6 32 0l6 40h-44z"/>
+        <path d="M191 112l-30 12" stroke="rgba(255,255,255,.9)" stroke-width="9" stroke-linecap="round"/>
+      </g>
+      <path d="M158 96l6-6 6 6-6 6z" fill="rgba(255,255,255,.95)"/>
+      <path d="M140 150h40" stroke="rgba(255,255,255,.35)" stroke-width="3" stroke-linecap="round"/>
+    </svg>`
+  },
+  {
+    title: "APEX HORIZON",
+    desc: "Three.js 驱动的 3D 双人分屏竞速，跑在浏览器里的立体赛道与速度感。",
+    play: "https://hkdhkdhkdhkdhkd.github.io/apex-horizon/",
+    repo: "https://github.com/hkdhkdhkdhkdhkd/apex-horizon",
+    tags: ["竞速", "3D", "分屏", "双人"],
+    c1: "#065f46", c2: "#22d3ee",
+    badge: "3D 竞速",
+    art: `<svg class="art" viewBox="0 0 320 200" fill="none">
+      <path d="M-20 190c70-70 170-70 240 0" stroke="rgba(255,255,255,.25)" stroke-width="26" fill="none"/>
+      <path d="M30 168c60-46 130-46 190 0" stroke="rgba(255,255,255,.75)" stroke-width="3" stroke-dasharray="12 10" fill="none"/>
+      <g transform="translate(132 108)">
+        <path d="M0 6h56l10 12H-10z" fill="rgba(255,255,255,.95)"/>
+        <rect x="14" y="-6" width="26" height="14" rx="6" fill="rgba(255,255,255,.95)"/>
+        <rect x="-4" y="18" width="14" height="7" rx="3.5" fill="rgba(11,27,58,.45)"/>
+        <rect x="46" y="18" width="14" height="7" rx="3.5" fill="rgba(11,27,58,.45)"/>
+      </g>
+      <path d="M40 44h38M40 56h24" stroke="rgba(255,255,255,.45)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M282 44h-38M282 56h-24" stroke="rgba(255,255,255,.45)" stroke-width="3" stroke-linecap="round"/>
+    </svg>`
+  }
+];
+
+const grid = document.getElementById("grid");
+const chipsBox = document.getElementById("chips");
+const empty = document.getElementById("empty");
+const q = document.getElementById("q");
+const statGames = document.getElementById("stat-games");
+
+let activeTag = "全部";
+
+statGames.textContent = GAMES.length;
+
+function cardHTML(g, i){
+  return `<article class="card" data-index="${i}">
+    <a class="cover" href="${g.play}" target="_blank" rel="noopener" style="--c1:${g.c1};--c2:${g.c2}" aria-label="试玩 ${g.title}">
+      ${g.art}
+      <span class="badge">${g.badge}</span>
+      <span class="hover-play"><span>▶ 立即试玩</span></span>
+    </a>
+    <div class="body">
+      <h3>${g.title}</h3>
+      <p class="sub">${g.desc}</p>
+      <div class="tags">${g.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>
+      <div class="actions">
+        <a class="btn primary" href="${g.play}" target="_blank" rel="noopener">开始游戏</a>
+        <a class="btn ghost" href="${g.repo}" target="_blank" rel="noopener">源码</a>
+      </div>
+    </div>
+  </article>`;
+}
+
+const allTags = ["全部", ...new Set(GAMES.flatMap(g => g.tags))];
+
+function renderChips(){
+  chipsBox.innerHTML = allTags.map(t =>
+    `<button class="chip${t === activeTag ? " on" : ""}" data-tag="${t}">${t}</button>`
+  ).join("");
+  chipsBox.querySelectorAll(".chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeTag = btn.dataset.tag;
+      renderChips();
+      applyFilter();
+    });
+  });
+}
+
+function applyFilter(){
+  const kw = q.value.trim().toLowerCase();
+  let shown = 0;
+  grid.querySelectorAll(".card").forEach(card => {
+    const g = GAMES[Number(card.dataset.index)];
+    const hitTag = activeTag === "全部" || g.tags.includes(activeTag);
+    const hitKw = !kw || (g.title + g.desc + g.tags.join("")).toLowerCase().includes(kw);
+    const ok = hitTag && hitKw;
+    card.style.display = ok ? "" : "none";
+    if (ok) shown++;
+  });
+  empty.style.display = shown ? "none" : "block";
+}
+
+grid.innerHTML = GAMES.map(cardHTML).join("");
+renderChips();
+applyFilter();
+
+q.addEventListener("input", applyFilter);
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && document.activeElement !== q){
+    e.preventDefault();
+    q.focus();
+  }
+  if (e.key === "Escape" && document.activeElement === q){
+    q.value = "";
+    applyFilter();
+    q.blur();
+  }
+});
+
+// 左侧图标栏
+const railButtons = document.querySelectorAll(".rail button");
+railButtons.forEach(btn => {
+  btn.addEventListener("click", () => {
+    railButtons.forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.target)?.scrollIntoView({behavior:"smooth", block:"start"});
+  });
+});
+</script>
+</body>
+</html>
